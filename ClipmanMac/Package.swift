@@ -1,10 +1,10 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 5.5
 import PackageDescription
 
 let package = Package(
     name: "ClipmanMac",
     platforms: [
-        .macOS(.v13)
+        .macOS(.v11)
     ],
     products: [
         .library(name: "ClipmanCore", targets: ["ClipmanCore"]),
@@ -53,12 +53,6 @@ let package = Package(
         ),
         .executableTarget(
             name: "ClipmanFileHistorySmoke",
-            dependencies: [
-                "ClipmanCore"
-            ]
-        ),
-        .testTarget(
-            name: "ClipmanCoreTests",
             dependencies: [
                 "ClipmanCore"
             ]

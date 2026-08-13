@@ -62,6 +62,13 @@ private let imageMetadataPrivacyText = "Retained image metadata may contain came
 private let includeImagesEnabledAccessibilityHelp = "When checked, standalone PNG and JPEG clipboard images can be optimized and stored in Rich Text history. \(imageMetadataPrivacyText) Each image is limited to 512 KiB and all embedded images together are limited to 8 MiB. This is off by default."
 
 final class PreferencesWindowController: NSWindowController, HotkeyCaptureFieldDelegate {
+    private static let longDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
+        formatter.timeStyle = .none
+        return formatter
+    }()
+
     weak var preferencesDelegate: PreferencesWindowControllerDelegate?
     private var settings: ClipmanSettings
     private var historyIsEncrypted: Bool
@@ -484,7 +491,7 @@ final class PreferencesWindowController: NSWindowController, HotkeyCaptureFieldD
             }
             let alert = NSAlert()
             alert.messageText = "Import private authority for this server?"
-            alert.informativeText = "Host: \(authority.host)\nSubject: \(authority.subject)\nExpires: \(authority.expires.formatted(date: .long, time: .omitted))\nSHA-256 fingerprint: \(authority.fingerprint)\n\nClipman will trust this authority only for the displayed server host."
+            alert.informativeText = "Host: \(authority.host)\nSubject: \(authority.subject)\nExpires: \(Self.longDateFormatter.string(from: authority.expires))\nSHA-256 fingerprint: \(authority.fingerprint)\n\nClipman will trust this authority only for the displayed server host."
             alert.alertStyle = .warning
             alert.addButton(withTitle: "Import")
             alert.addButton(withTitle: "Cancel")
@@ -525,7 +532,7 @@ final class PreferencesWindowController: NSWindowController, HotkeyCaptureFieldD
                 throw ConnectionConfigError.invalidAuthority
             }
             let state = authority.expires <= Date().addingTimeInterval(30 * 24 * 60 * 60) ? "Expires soon" : "Configured for \(authority.host)"
-            serverAuthorityStatus.stringValue = "Private certificate authority: \(state); subject: \(authority.subject); expires: \(authority.expires.formatted(date: .long, time: .omitted))"
+            serverAuthorityStatus.stringValue = "Private certificate authority: \(state); subject: \(authority.subject); expires: \(Self.longDateFormatter.string(from: authority.expires))"
             serverAuthorityFingerprint.stringValue = authority.fingerprint
         } catch {
             serverAuthorityStatus.stringValue = "Private certificate authority: \(error.localizedDescription)"
@@ -535,7 +542,7 @@ final class PreferencesWindowController: NSWindowController, HotkeyCaptureFieldD
 
     private func authoritySummary(_ authority: ServerCertificateAuthority?) -> String {
         guard let authority else { return "" }
-        return "\n\nThis file configures a private certificate authority only for \(authority.host).\nSubject: \(authority.subject)\nAuthority expires: \(authority.expires.formatted(date: .long, time: .omitted))\nSHA-256 fingerprint: \(authority.fingerprint)"
+        return "\n\nThis file configures a private certificate authority only for \(authority.host).\nSubject: \(authority.subject)\nAuthority expires: \(Self.longDateFormatter.string(from: authority.expires))\nSHA-256 fingerprint: \(authority.fingerprint)"
     }
 
     @objc private func richTextHistoryChanged() {
